@@ -834,6 +834,18 @@ table.wpff-sp-stats-table.fixed {
   font-weight: 500;
 }
 
+/* Mirrors .wpff-sp-sidebar-remaining — a small tag next to the badge */
+.wpff-sp-worker-version {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.wpff-sp-worker-version-outdated {
+  color: #b45309;
+}
+
 .wpff-sp-sidebar-note {
   font-size: 11px;
   color: #b45309;
@@ -879,7 +891,7 @@ table.wpff-sp-stats-table.fixed {
   max-width: 500px;
 }
 
-/* Today / Last 7 Days / Worst Coverage — three tiles stacked vertically,
+/* Last 24 Hours / Last 7 Days — two tiles stacked vertically,
    each reusing the sidebar card's own classes (.wpff-sp-sidebar-card etc.)
    so this tab's top section visually matches the sidebar card exactly. */
 .wpff-sp-coverage-tiles {

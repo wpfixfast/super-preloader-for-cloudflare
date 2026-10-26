@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Super Preloader for Cloudflare 1.3.0\n"
+"Project-Id-Version: Super Preloader for Cloudflare 1.3.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-preloader-for-cloudflare\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-11T14:52:40+00:00\n"
+"POT-Creation-Date: 2026-10-26T09:03:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: super-preloader-for-cloudflare\n"
@@ -107,18 +107,18 @@ msgid "Preloader running... Please wait for the first batch to complete."
 msgstr ""
 
 #: includes/class-wpff-sp-admin-ui.php:342
-#: includes/partials/sidebar.php:83
+#: includes/partials/sidebar.php:104
 msgid "Running"
 msgstr ""
 
 #: includes/class-wpff-sp-admin-ui.php:343
-#: includes/partials/sidebar.php:85
+#: includes/partials/sidebar.php:106
 msgid "Idle"
 msgstr ""
 
 #. translators: %d is the number of items remaining in the preload queue.
 #: includes/class-wpff-sp-admin-ui.php:345
-#: includes/partials/sidebar.php:93
+#: includes/partials/sidebar.php:114
 msgid "(%d remaining)"
 msgstr ""
 
@@ -131,7 +131,7 @@ msgid "Worker deployed successfully and your settings have been saved."
 msgstr ""
 
 #: includes/class-wpff-sp-admin-ui.php:348
-#: includes/class-wpff-sp-ajax.php:186
+#: includes/class-wpff-sp-ajax.php:203
 msgid "Enter your Cloudflare API Token first."
 msgstr ""
 
@@ -144,7 +144,7 @@ msgid "Disconnecting…"
 msgstr ""
 
 #: includes/class-wpff-sp-admin-ui.php:351
-#: includes/class-wpff-sp-ajax.php:404
+#: includes/class-wpff-sp-ajax.php:423
 msgid "Worker disconnected and removed from Cloudflare."
 msgstr ""
 
@@ -153,7 +153,7 @@ msgid "Disconnected locally, but the Worker script could not be removed from Clo
 msgstr ""
 
 #: includes/class-wpff-sp-admin-ui.php:353
-#: includes/partials/sidebar.php:52
+#: includes/partials/sidebar.php:57
 msgid "Checking…"
 msgstr ""
 
@@ -176,35 +176,44 @@ msgstr ""
 msgid "Not Responding"
 msgstr ""
 
+#. translators: %d is the Worker script version number.
+#: includes/class-wpff-sp-admin-ui.php:359
+#: includes/partials/sidebar.php:72
+msgid "(v%d)"
+msgstr ""
+
+#. translators: %d is the Worker script version number.
+#: includes/class-wpff-sp-admin-ui.php:361
+#: includes/partials/sidebar.php:70
+msgid "(v%d, outdated)"
+msgstr ""
+
 #. translators: %1$d is the request count, %2$d is the miss count, both for the last 24 hours.
 #. translators: %1$d is the request count, %2$d is the miss count, both for the last 7 days.
-#. translators: %1$d is the request count, %2$d is the miss count, for a single country with no time period implied.
-#: includes/class-wpff-sp-admin-ui.php:359
-#: includes/class-wpff-sp-admin-ui.php:361
 #: includes/class-wpff-sp-admin-ui.php:363
+#: includes/class-wpff-sp-admin-ui.php:365
 #: includes/partials/coverage-tab.php:78
 #: includes/partials/coverage-tab.php:102
-#: includes/partials/coverage-tab.php:128
-#: includes/partials/sidebar.php:212
+#: includes/partials/sidebar.php:233
 msgid "%1$d requests - %2$d missed"
 msgstr ""
 
-#: includes/class-wpff-sp-admin-ui.php:364
-#: includes/partials/coverage-tab.php:160
+#: includes/class-wpff-sp-admin-ui.php:366
+#: includes/partials/coverage-tab.php:133
 msgid "No misses in the last 7 days. Great coverage!"
 msgstr ""
 
-#: includes/class-wpff-sp-admin-ui.php:365
-#: includes/partials/coverage-tab.php:185
+#: includes/class-wpff-sp-admin-ui.php:367
+#: includes/partials/coverage-tab.php:165
 msgid "No countries need attention right now."
 msgstr ""
 
 #: includes/class-wpff-sp-ajax.php:14
-#: includes/class-wpff-sp-ajax.php:101
-#: includes/class-wpff-sp-ajax.php:128
-#: includes/class-wpff-sp-ajax.php:167
-#: includes/class-wpff-sp-ajax.php:346
-#: includes/class-wpff-sp-ajax.php:422
+#: includes/class-wpff-sp-ajax.php:116
+#: includes/class-wpff-sp-ajax.php:143
+#: includes/class-wpff-sp-ajax.php:184
+#: includes/class-wpff-sp-ajax.php:364
+#: includes/class-wpff-sp-ajax.php:441
 msgid "Unauthorized"
 msgstr ""
 
@@ -221,29 +230,29 @@ msgstr ""
 msgid "No log file found."
 msgstr ""
 
-#: includes/class-wpff-sp-ajax.php:201
+#: includes/class-wpff-sp-ajax.php:218
 msgid "No Cloudflare accounts found for this API Token."
 msgstr ""
 
-#: includes/class-wpff-sp-ajax.php:218
+#: includes/class-wpff-sp-ajax.php:235
 msgid "This token has access to more than one Cloudflare account. Select the account to proceed."
 msgstr ""
 
 #. translators: %s is the deployed Worker URL.
-#: includes/class-wpff-sp-ajax.php:324
+#: includes/class-wpff-sp-ajax.php:342
 msgid "Worker deployed automatically: %s"
 msgstr ""
 
 #. translators: %1$s is the Worker script name, %2$s is the error message.
-#: includes/class-wpff-sp-ajax.php:372
+#: includes/class-wpff-sp-ajax.php:390
 msgid "Failed to delete Worker \"%1$s\" from Cloudflare during disconnect (proceeding with local cleanup anyway): %2$s"
 msgstr ""
 
-#: includes/class-wpff-sp-ajax.php:406
+#: includes/class-wpff-sp-ajax.php:425
 msgid "Worker disconnected locally; removal from Cloudflare failed (see above)."
 msgstr ""
 
-#: includes/class-wpff-sp-ajax.php:434
+#: includes/class-wpff-sp-ajax.php:453
 msgid "Cloudflare API Token or Zone ID is not configured."
 msgstr ""
 
@@ -309,7 +318,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of minutes
 #: includes/class-wpff-sp-cron.php:150
-#: includes/class-wpff-sp-preloader.php:225
+#: includes/class-wpff-sp-preloader.php:230
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] ""
@@ -363,79 +372,79 @@ msgstr ""
 msgid "Exclusions saved."
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:132
+#: includes/class-wpff-sp-preloader.php:137
 msgid "Preloader stopped by user."
 msgstr ""
 
 #. translators: %d: Number of minutes
-#: includes/class-wpff-sp-preloader.php:228
+#: includes/class-wpff-sp-preloader.php:233
 msgid "%d minutes"
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:241
+#: includes/class-wpff-sp-preloader.php:246
 msgid "Preloader already running, skipping this cron event."
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:255
+#: includes/class-wpff-sp-preloader.php:260
 msgid "Missing required settings: worker or sitemap."
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:268
+#: includes/class-wpff-sp-preloader.php:279
 msgid "Preloader stopped: the Worker is not accessible."
 msgstr ""
 
 #. translators: %s is the error message from the proxy list request.
-#: includes/class-wpff-sp-preloader.php:280
+#: includes/class-wpff-sp-preloader.php:291
 msgid "Failed to download proxy list: %s"
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:292
+#: includes/class-wpff-sp-preloader.php:303
 msgid "Failed to download sitemap: "
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:333
+#: includes/class-wpff-sp-preloader.php:344
 msgid "Preloader started."
 msgstr ""
 
 #. translators: %1$s is the URL being warmed, %2$s is the proxy IP and port.
-#: includes/class-wpff-sp-preloader.php:372
+#: includes/class-wpff-sp-preloader.php:383
 msgid "Warming: %1$s via %2$s"
 msgstr ""
 
 #. translators: %s is the URL being warmed directly from the server.
-#: includes/class-wpff-sp-preloader.php:376
+#: includes/class-wpff-sp-preloader.php:387
 msgid "Warming: %s directly from server"
 msgstr ""
 
 #. translators: %s is the HTTP response body returned from the preload request.
-#: includes/class-wpff-sp-preloader.php:381
+#: includes/class-wpff-sp-preloader.php:392
 msgid "Response: %s"
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:423
+#: includes/class-wpff-sp-preloader.php:434
 msgid "Unknown"
 msgstr ""
 
 #. translators: 1: URL count, 2: proxy count, 3: total requests
-#: includes/class-wpff-sp-preloader.php:461
+#: includes/class-wpff-sp-preloader.php:472
 msgid "Full Proxy Pass completed. %1$d URLs x %2$d proxies = %3$d requests processed."
 msgstr ""
 
 #. translators: %s: duration string
-#: includes/class-wpff-sp-preloader.php:470
+#: includes/class-wpff-sp-preloader.php:481
 msgid "Time taken: %s."
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:475
+#: includes/class-wpff-sp-preloader.php:486
 msgid "CF Edge locations reached:"
 msgstr ""
 
-#: includes/class-wpff-sp-preloader.php:502
+#: includes/class-wpff-sp-preloader.php:513
 msgid "Preload completed."
 msgstr ""
 
 #. translators: %d is the index of the next scheduled preload batch.
-#: includes/class-wpff-sp-preloader.php:519
+#: includes/class-wpff-sp-preloader.php:530
 msgid "Scheduled next batch at index %d"
 msgstr ""
 
@@ -473,13 +482,47 @@ msgstr ""
 msgid "No URLs found."
 msgstr ""
 
+#. translators: %s is the error message.
+#: includes/class-wpff-sp-worker-updater.php:107
+msgid "Failed to update the Worker script automatically: %s"
+msgstr ""
+
+#. translators: %d is the Worker script version.
+#: includes/class-wpff-sp-worker-updater.php:121
+msgid "Worker script updated automatically to version %d."
+msgstr ""
+
+#: includes/class-wpff-sp-worker-updater.php:201
+#: includes/class-wpff-sp-worker-updater.php:225
+msgid "Super Preloader for Cloudflare:"
+msgstr ""
+
+#. translators: %s is the error message returned by Cloudflare.
+#: includes/class-wpff-sp-worker-updater.php:204
+msgid "Your Cloudflare Worker could not be updated automatically (%s). Until it is updated, preloading may report pages as cached when they are not."
+msgstr ""
+
+#. translators: %1$s and %2$s wrap a link to the plugin's settings page.
+#: includes/class-wpff-sp-worker-updater.php:209
+msgid "Go to %1$sSettings → Super Preloader%2$s, click Disconnect, then Connect & Deploy to update it."
+msgstr ""
+
+#: includes/class-wpff-sp-worker-updater.php:226
+msgid "Your Cloudflare Worker script is outdated. Until it is updated, preloading may report pages as cached when they are not."
+msgstr ""
+
+#. translators: %1$s and %2$s wrap a link to the latest Worker script.
+#: includes/class-wpff-sp-worker-updater.php:229
+msgid "Copy the %1$slatest Worker script%2$s, replace your Worker's code with it in the Cloudflare dashboard, and set your existing Shared Secret in it."
+msgstr ""
+
 #: includes/partials/coverage-tab.php:42
 msgid "Cache Coverage"
 msgstr ""
 
 #. translators: %1$s is the opening strong tag, %2$s is the closing strong tag.
 #: includes/partials/coverage-tab.php:50
-#: includes/partials/sidebar.php:197
+#: includes/partials/sidebar.php:218
 msgid "Grant the %1$sAnalytics Read%2$s permission to your API token to access this report →"
 msgstr ""
 
@@ -492,31 +535,28 @@ msgid "Last 7 Days"
 msgstr ""
 
 #: includes/partials/coverage-tab.php:117
-msgid "Worst Coverage"
-msgstr ""
-
-#: includes/partials/coverage-tab.php:144
 msgid "Top 10 countries — last 7 days"
 msgstr ""
 
-#: includes/partials/coverage-tab.php:150
+#: includes/partials/coverage-tab.php:123
 msgid "Country"
 msgstr ""
 
-#: includes/partials/coverage-tab.php:151
+#: includes/partials/coverage-tab.php:124
 msgid "Requests"
 msgstr ""
 
-#: includes/partials/coverage-tab.php:152
+#: includes/partials/coverage-tab.php:125
 msgid "Misses"
 msgstr ""
 
-#: includes/partials/coverage-tab.php:153
+#: includes/partials/coverage-tab.php:126
 msgid "Hit Rate"
 msgstr ""
 
-#: includes/partials/coverage-tab.php:178
-msgid "Consider adding Webshare proxies for:"
+#. translators: %1$s is the opening anchor tag, %2$s is the closing anchor tag.
+#: includes/partials/coverage-tab.php:154
+msgid "Consider adding %1$sWebshare%2$s proxies for:"
 msgstr ""
 
 #: includes/partials/logs-viewer.php:7
@@ -710,7 +750,7 @@ msgstr ""
 
 #. translators: %1$s is the opening anchor tag, %2$s is the closing anchor tag.
 #: includes/partials/settings-form.php:294
-msgid "Optional. If not set, requests will go directly from your server and only warm cache at its nearest Cloudflare edge location. Sign up for %1$sWebShare%2$s to get 10 free rotating proxies for wider Cloudflare edge coverage."
+msgid "Optional. If not set, requests will go directly from your server and only warm cache at its nearest Cloudflare edge location. Sign up for %1$sWebshare%2$s to get started with 10 free rotating proxies, and upgrade anytime for more locations and wider Cloudflare edge coverage."
 msgstr ""
 
 #: includes/partials/settings-form.php:308
@@ -888,31 +928,27 @@ msgid "What's New"
 msgstr ""
 
 #: includes/partials/setup-guide.php:88
-msgid "Version 1.3.0"
+msgid "Version 1.3.2"
 msgstr ""
 
 #: includes/partials/setup-guide.php:90
-msgid "Added: Cache Coverage report. See real visitor cache hit/miss rates by country from Cloudflare Analytics, with suggested Webshare proxy countries to improve coverage."
+msgid "Fixed: Worker reported URLs as \"Already cached\" after a cache purge without actually warming the edge cache. The log now shows the real edge cache status (HIT, MISS, etc.) for every URL."
 msgstr ""
 
 #: includes/partials/setup-guide.php:91
-msgid "Improved: Exclusions tab now loads instantly instead of waiting on a live sitemap re-fetch every time."
+msgid "Improved: Automatically deployed Workers are updated automatically. Manually deployed Workers show a notice when the Worker script needs to be updated."
 msgstr ""
 
 #: includes/partials/setup-guide.php:92
-msgid "Improved: Visual improvements on all tabs."
+msgid "Removed: Worst Coverage card from the Coverage tab. It ranked countries by number of misses, so it usually showed the busiest country rather than the one with the poorest coverage."
 msgstr ""
 
 #: includes/partials/setup-guide.php:94
-msgid "Version 1.2.0"
+msgid "Version 1.3.1"
 msgstr ""
 
 #: includes/partials/setup-guide.php:96
-msgid "Added: Optional automated Cloudflare Worker deployment."
-msgstr ""
-
-#: includes/partials/setup-guide.php:97
-msgid "Improved: Admin bar shortcut"
+msgid "Fixed: Exclusions tab pagination links pointed to admin-ajax.php on a fresh page visit instead of the settings page, so clicking to page 2 or beyond failed."
 msgstr ""
 
 #: includes/partials/sidebar.php:9
@@ -923,62 +959,62 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
-#: includes/partials/sidebar.php:47
+#: includes/partials/sidebar.php:52
 msgid "Worker Status"
 msgstr ""
 
-#: includes/partials/sidebar.php:64
+#: includes/partials/sidebar.php:85
 msgid "Preloader Mode"
 msgstr ""
 
-#: includes/partials/sidebar.php:71
+#: includes/partials/sidebar.php:92
 msgid "As every URL will hit each proxy, run times may be significantly longer in this mode."
 msgstr ""
 
-#: includes/partials/sidebar.php:78
+#: includes/partials/sidebar.php:99
 msgid "Preloader Status"
 msgstr ""
 
-#: includes/partials/sidebar.php:107
+#: includes/partials/sidebar.php:128
 msgid "Last Run"
 msgstr ""
 
-#: includes/partials/sidebar.php:113
+#: includes/partials/sidebar.php:134
 msgid "Started"
 msgstr ""
 
-#: includes/partials/sidebar.php:119
+#: includes/partials/sidebar.php:140
 msgid "Completed"
 msgstr ""
 
-#: includes/partials/sidebar.php:125
+#: includes/partials/sidebar.php:146
 msgid "Duration"
 msgstr ""
 
-#: includes/partials/sidebar.php:137
+#: includes/partials/sidebar.php:158
 #: includes/partials/stats-table.php:35
 msgid "URLs"
 msgstr ""
 
-#: includes/partials/sidebar.php:149
+#: includes/partials/sidebar.php:170
 #: includes/partials/stats-table.php:41
 msgid "Proxies"
 msgstr ""
 
-#: includes/partials/sidebar.php:153
+#: includes/partials/sidebar.php:174
 msgid "None"
 msgstr ""
 
-#: includes/partials/sidebar.php:182
+#: includes/partials/sidebar.php:203
 msgid "Cache Coverage (24H)"
 msgstr ""
 
-#: includes/partials/sidebar.php:185
+#: includes/partials/sidebar.php:206
 msgid "Refresh"
 msgstr ""
 
-#: includes/partials/sidebar.php:219
-#: includes/partials/sidebar.php:223
+#: includes/partials/sidebar.php:240
+#: includes/partials/sidebar.php:244
 msgid "View full report →"
 msgstr ""
 

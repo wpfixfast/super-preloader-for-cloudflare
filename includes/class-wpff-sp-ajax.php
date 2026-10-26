@@ -168,6 +168,8 @@ class WPFF_SP_Ajax {
 			array(
 				'status'  => $status,
 				'deleted' => $deleted,
+				'version' => WPFF_SP_Worker_Updater::get_detected_version(),
+				'latest'  => WPFF_SP_WORKER_VERSION,
 			)
 		);
 	}
@@ -284,6 +286,7 @@ class WPFF_SP_Ajax {
 
 		update_option( 'wpff_sp_auto_worker_url', esc_url_raw( $worker_url ) );
 		update_option( 'wpff_sp_auto_worker_secret', $secret );
+		WPFF_SP_Worker_Updater::record_deploy();
 		update_option( 'wpff_sp_cf_api_token', $token );
 		update_option( 'wpff_sp_cf_account_id', $submitted_account_id );
 		update_option( 'wpff_sp_cf_zone_id', $submitted_zone_id );
@@ -398,6 +401,7 @@ class WPFF_SP_Ajax {
 		delete_option( 'wpff_sp_cf_resolved_account_id' );
 		delete_option( 'wpff_sp_cf_worker_script_name' );
 		delete_option( 'wpff_sp_cf_account_name' );
+		WPFF_SP_Worker_Updater::clear();
 		// Unlike the API Token (kept for a fast reconnect), the previously
 		// selected Account ID isn't worth preserving — leaving it behind just
 		// keeps the reactive Account ID row visible/populated after

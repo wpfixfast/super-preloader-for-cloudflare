@@ -355,12 +355,14 @@ class WPFF_SP_Admin_UI {
 					'workerStatusWorking'           => __( 'Deployed & Working', 'super-preloader-for-cloudflare' ),
 					'workerStatusNotDeployed'       => __( 'Not Deployed', 'super-preloader-for-cloudflare' ),
 					'workerStatusNotResponding'     => __( 'Not Responding', 'super-preloader-for-cloudflare' ),
+					// translators: %d is the Worker script version number.
+					'workerVersion'                 => __( '(v%d)', 'super-preloader-for-cloudflare' ),
+					// translators: %d is the Worker script version number.
+					'workerVersionOutdated'         => __( '(v%d, outdated)', 'super-preloader-for-cloudflare' ),
 					// translators: %1$d is the request count, %2$d is the miss count, both for the last 24 hours.
 					'coverageMissesToday'           => __( '%1$d requests - %2$d missed', 'super-preloader-for-cloudflare' ),
 					// translators: %1$d is the request count, %2$d is the miss count, both for the last 7 days.
 					'coverageMisses7d'              => __( '%1$d requests - %2$d missed', 'super-preloader-for-cloudflare' ),
-					// translators: %1$d is the request count, %2$d is the miss count, for a single country with no time period implied.
-					'coverageMissesPlain'           => __( '%1$d requests - %2$d missed', 'super-preloader-for-cloudflare' ),
 					'coverageAllGood'               => __( 'No misses in the last 7 days. Great coverage!', 'super-preloader-for-cloudflare' ),
 					'coverageNoSuggestions'         => __( 'No countries need attention right now.', 'super-preloader-for-cloudflare' ),
 				),

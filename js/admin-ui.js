@@ -36,6 +36,23 @@ document.addEventListener('DOMContentLoaded', function () {
     workerStatusBadge.className = 'wpff-sp-status-badge ' + entry.cls
   }
 
+  // Script version tag next to the badge — shown only while the Worker is
+  // working and has reported a version; amber when behind the bundled one.
+  const workerVersionLine = document.getElementById('wpff-sp-worker-version')
+
+  function applyWorkerVersion(data) {
+    if (!workerVersionLine) return
+    if (data.status !== 'working' || !data.version) {
+      workerVersionLine.style.display = 'none'
+      return
+    }
+    const outdated = data.version < data.latest
+    const template = outdated ? wpff.i18n.workerVersionOutdated : wpff.i18n.workerVersion
+    workerVersionLine.textContent = template.replace('%d', data.version)
+    workerVersionLine.classList.toggle('wpff-sp-worker-version-outdated', outdated)
+    workerVersionLine.style.display = ''
+  }
+
   const connectionDeletedWarning = document.getElementById('wpff-sp-connection-deleted-warning')
 
   // Resolves with { status, deleted } (deleted is true/false/null — only ever
@@ -72,6 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
     fetchWorkerStatus(false, true).then(function (data) {
       if (!data) return
       applyWorkerStatus(data.status)
+      applyWorkerVersion(data)
       if (connectionDeletedWarning) {
         connectionDeletedWarning.style.display = data.deleted ? '' : 'none'
       }
@@ -221,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function () {
     })
   }
 
-  // Both the 24h and 7d/worst fetches below can fail for the same
+  // Both the 24h and 7d fetches below can fail for the same
   // underlying reason (usually a token missing the Analytics permission).
   // Rather than let the skeleton cards sit fully visible for the whole
   // fetch and then disappear on failure (a jarring flash), hide them
@@ -289,27 +307,20 @@ document.addEventListener('DOMContentLoaded', function () {
     })
   }
 
-  // Coverage tab — trailing 7d tiles, worst-country callout, per-country
-  // table and the suggested-proxy-countries summary. Same deferred-only
+  // Coverage tab — trailing 7d tile, per-country table and the suggested-proxy-countries summary. Same deferred-only
   // fetch condition as the 24h tile above.
   if (coverage7dIsLoading) {
     fetchCacheCoverage('7d').then(function (result) {
       const missesEl = document.getElementById('wpff-sp-coverage-7d-misses')
-      const worstNameEl = document.getElementById('wpff-sp-coverage-worst-country')
-      const worstMissesEl = document.getElementById('wpff-sp-coverage-worst-misses')
       const tableBody = document.getElementById('wpff-sp-coverage-table-body')
       const suggestedEl = document.getElementById('wpff-sp-coverage-suggested')
 
       unSkeleton(coverage7dHitRate)
       unSkeleton(missesEl)
-      unSkeleton(worstNameEl)
-      unSkeleton(worstMissesEl)
 
       if (!result.ok) {
         coverage7dHitRate.textContent = '—'
         if (missesEl) missesEl.textContent = ''
-        if (worstNameEl) worstNameEl.textContent = '—'
-        if (worstMissesEl) worstMissesEl.textContent = ''
         showCoverageError(result.message)
         return
       }
@@ -319,13 +330,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
       coverage7dHitRate.textContent = formatPct(data.hitRatePct)
       if (missesEl) missesEl.textContent = formatRequestsMissed(wpff.i18n.coverageMisses7d, data.requests, data.misses)
-
-      if (data.worstCountry) {
-        if (worstNameEl) worstNameEl.textContent = data.worstCountry.code
-        if (worstMissesEl) worstMissesEl.textContent = formatRequestsMissed(wpff.i18n.coverageMissesPlain, data.worstCountry.requests, data.worstCountry.misses)
-      } else if (worstNameEl) {
-        worstNameEl.textContent = '—'
-      }
 
       if (tableBody) {
         tableBody.innerHTML = ''

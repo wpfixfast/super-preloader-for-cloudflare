@@ -377,7 +377,6 @@ class WPFF_SP_Cloudflare_Analytics {
 			'misses'            => $total_misses,
 			'requests'          => $overall_total,
 			'countriesAffected' => count( $rows ),
-			'worstCountry'      => ! empty( $top10 ) ? $top10[0] : null,
 			'top10'             => $top10,
 			'suggested'         => array_column( array_slice( $top10, 0, 5 ), 'code' ),
 		);

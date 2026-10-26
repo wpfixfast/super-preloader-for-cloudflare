@@ -292,7 +292,7 @@ $wpff_sp_worker_connected    = (bool) get_option( 'wpff_sp_cf_worker_script_name
 			printf(
 			// translators: %1$s is the opening anchor tag, %2$s is the closing anchor tag.
 				esc_html__(
-					'Optional. If not set, requests will go directly from your server and only warm cache at its nearest Cloudflare edge location. Sign up for %1$sWebShare%2$s to get 10 free rotating proxies for wider Cloudflare edge coverage.',
+					'Optional. If not set, requests will go directly from your server and only warm cache at its nearest Cloudflare edge location. Sign up for %1$sWebshare%2$s to get started with 10 free rotating proxies, and upgrade anytime for more locations and wider Cloudflare edge coverage.',
 					'super-preloader-for-cloudflare'
 				),
 				'<a href="https://www.webshare.io/?referral_code=vgg79pzfd876" target="_blank" rel="noopener">',

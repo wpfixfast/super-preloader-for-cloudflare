@@ -2,7 +2,7 @@
 /*
 Plugin Name: Super Preloader for Cloudflare
 Plugin URI: https://wpfixfast.com
-Version: 1.3.1
+Version: 1.3.2
 Description: Preload pages into multiple Cloudflare Edge locations using proxies and a Cloudflare Worker.
 Author: WP Fix Fast
 Author URI: https://wpfixfast.com/
@@ -41,6 +41,11 @@ define( 'WPFF_SP_LOG_HEADER_LINES', 6 );
 // User-Agent string used by all preloader HTTP requests
 define( 'WPFF_SP_USER_AGENT', 'WP Fix Fast Super Preloader/1.0' );
 
+// Version of the bundled data/worker-script.js (its WORKER_VERSION). Bump
+// only when the Worker script itself changes — auto-deployed Workers behind
+// this version are redeployed silently, manual ones get an admin notice.
+define( 'WPFF_SP_WORKER_VERSION', 2 );
+
 // ============================================================
 // Load classes (in dependency order)
 // ============================================================
@@ -51,6 +56,7 @@ require_once WPFF_SP_PLUGIN_PATH . 'includes/class-wpff-sp-cron.php';
 require_once WPFF_SP_PLUGIN_PATH . 'includes/class-wpff-sp-post-handlers.php';
 require_once WPFF_SP_PLUGIN_PATH . 'includes/class-wpff-sp-preloader.php';
 require_once WPFF_SP_PLUGIN_PATH . 'includes/class-wpff-sp-cloudflare-client.php';
+require_once WPFF_SP_PLUGIN_PATH . 'includes/class-wpff-sp-worker-updater.php';
 require_once WPFF_SP_PLUGIN_PATH . 'includes/class-wpff-sp-cloudflare-analytics.php';
 require_once WPFF_SP_PLUGIN_PATH . 'includes/class-wpff-sp-ajax.php';
 require_once WPFF_SP_PLUGIN_PATH . 'includes/class-wpff-sp-admin-ui.php';
@@ -92,6 +98,11 @@ add_action( 'admin_enqueue_scripts', array( 'WPFF_SP_Admin_UI', 'enqueue_assets'
 add_action( 'admin_bar_menu', array( 'WPFF_SP_Admin_UI', 'add_admin_bar_shortcut' ), 100 );
 add_action( 'admin_enqueue_scripts', array( 'WPFF_SP_Admin_UI', 'enqueue_admin_bar_assets' ) );
 add_action( 'wp_enqueue_scripts', array( 'WPFF_SP_Admin_UI', 'enqueue_admin_bar_assets' ) );
+
+// Keep the deployed Worker script up to date (silent redeploy in auto mode,
+// notice when it couldn't be updated or is a manually deployed outdated one).
+add_action( 'admin_init', array( 'WPFF_SP_Worker_Updater', 'on_admin_init' ) );
+add_action( 'admin_notices', array( 'WPFF_SP_Worker_Updater', 'render_admin_notice' ) );
 
 // ============================================================
 // Actions — AJAX

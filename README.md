@@ -100,6 +100,12 @@ Yes. Without proxies, requests go directly from your server and only warm the ne
 
 ## Changelog
 
+### 1.3.2 - 26.10.2026
+
+- **Fixed:** Worker reported URLs as "Already cached" after a cache purge without actually warming the edge cache. The log now shows the real edge cache status (HIT, MISS, etc.) for every URL
+- **Improved:** Automatically deployed Workers are updated automatically. Manually deployed Workers show a notice when the Worker script needs to be updated
+- **Removed:** Worst Coverage card from the Coverage tab. It ranked countries by number of misses, so it usually showed the busiest country rather than the one with the poorest coverage
+
 ### 1.3.1 - 13.09.2026
 
 - **Fixed:** Exclusions tab pagination links pointed to admin-ajax.php on a fresh page visit instead of the settings page, so clicking to page 2 or beyond failed

@@ -5,6 +5,10 @@
 // The secret is bound as the SECRET environment variable at deploy time.
 // Visit https://wpfixfast.com/blog/preload-cloudflare-cache/ for more details
 
+// Reported to the plugin so it can tell when this script is outdated.
+// Must match WPFF_SP_WORKER_VERSION in the plugin.
+const WORKER_VERSION = '2'
+
 async function sha256(input) {
   const encoder = new TextEncoder()
   const data = encoder.encode(input)
@@ -28,12 +32,9 @@ export default {
       return new Response('Invalid token', { status: 401 })
     }
 
-    const cache = caches.default
-    const cachedResponse = await cache.match(targetUrl)
-    if (cachedResponse) {
-      return new Response('Already cached at this edge', { status: 200 })
-    }
-
+    // Always fetch through the zone's edge cache — this request is what warms it.
+    // The Cache API (caches.default) is deliberately not used: on workers.dev it is
+    // scoped to the workers.dev zone, so visitors never hit it and zone purges never clear it.
     const originResponse = await fetch(targetUrl, {
       headers: {
         'User-Agent': 'WP Fix Fast Super Preloader/1.0',
@@ -41,11 +42,15 @@ export default {
       cf: { cacheEverything: true }
     })
 
-    await cache.put(targetUrl, originResponse.clone())
-    return new Response('Created cache at this edge', {
+    // Drain the body so the edge finishes writing the response to cache
+    await originResponse.arrayBuffer()
+
+    const cacheStatus = originResponse.headers.get('cf-cache-status') || 'UNKNOWN'
+    return new Response(`Edge cache: ${cacheStatus}`, {
       status: 200,
       headers: {
-        'cf-ray': request.headers.get('cf-ray') || ''
+        'cf-ray': request.headers.get('cf-ray') || '',
+        'x-wpff-worker-version': WORKER_VERSION
       }
     })
   }

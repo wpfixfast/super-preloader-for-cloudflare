@@ -37,6 +37,11 @@ $wpff_sp_worker_status_classes = array(
 	'not_deployed'   => 'wpff-sp-status-idle',
 	'not_responding' => 'wpff-sp-status-error',
 );
+
+// Worker script version from the last live check — only meaningful while
+// the Worker is working. JS updates it alongside the status badge.
+$wpff_sp_sidebar_worker_version  = 'working' === $wpff_sp_sidebar_worker_status ? WPFF_SP_Worker_Updater::get_detected_version() : 0;
+$wpff_sp_sidebar_worker_outdated = $wpff_sp_sidebar_worker_version && $wpff_sp_sidebar_worker_version < WPFF_SP_WORKER_VERSION;
 ?>
 
 <div class="wpff-sp-sidebar">
@@ -55,6 +60,22 @@ $wpff_sp_worker_status_classes = array(
 			<?php echo esc_html( $wpff_sp_worker_status_labels[ $wpff_sp_sidebar_worker_status ] ); ?>
 		</span>
 		<?php endif; ?>
+		<span id="wpff-sp-worker-version" class="wpff-sp-worker-version<?php echo $wpff_sp_sidebar_worker_outdated ? ' wpff-sp-worker-version-outdated' : ''; ?>"<?php echo $wpff_sp_sidebar_worker_version ? '' : ' style="display:none"'; ?>>
+		<?php
+		if ( $wpff_sp_sidebar_worker_version ) {
+			echo esc_html(
+				sprintf(
+					$wpff_sp_sidebar_worker_outdated
+						// translators: %d is the Worker script version number.
+						? __( '(v%d, outdated)', 'super-preloader-for-cloudflare' )
+						// translators: %d is the Worker script version number.
+						: __( '(v%d)', 'super-preloader-for-cloudflare' ),
+					$wpff_sp_sidebar_worker_version
+				)
+			);
+		}
+		?>
+		</span>
 	</div>
 	</div>
 

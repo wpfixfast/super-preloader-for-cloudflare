@@ -112,33 +112,6 @@ if ( $wpff_sp_coverage_ready && ! $wpff_sp_coverage_cached_error ) {
 		<?php endif; ?>
 		</div>
 
-		<div class="wpff-sp-sidebar-card">
-		<div class="wpff-sp-sidebar-card-header">
-			<span class="wpff-sp-sidebar-label"><?php echo esc_html( __( 'Worst Coverage', 'super-preloader-for-cloudflare' ) ); ?></span>
-		</div>
-		<?php if ( is_array( $wpff_sp_coverage_7d_summary ) ) : ?>
-			<?php $wpff_sp_coverage_worst = $wpff_sp_coverage_7d_summary['worstCountry']; ?>
-		<div class="wpff-sp-sidebar-value wpff-sp-sidebar-count" id="wpff-sp-coverage-worst-country"><?php echo esc_html( $wpff_sp_coverage_worst ? $wpff_sp_coverage_worst['code'] : '—' ); ?></div>
-		<span class="wpff-sp-coverage-sidebar-note" id="wpff-sp-coverage-worst-misses">
-			<?php
-			if ( $wpff_sp_coverage_worst ) {
-				echo esc_html(
-					sprintf(
-						/* translators: %1$d is the request count, %2$d is the miss count, for a single country with no time period implied. */
-						__( '%1$d requests - %2$d missed', 'super-preloader-for-cloudflare' ),
-						$wpff_sp_coverage_worst['requests'],
-						$wpff_sp_coverage_worst['misses']
-					)
-				);
-			}
-			?>
-		</span>
-		<?php else : ?>
-		<div class="wpff-sp-sidebar-value wpff-sp-sidebar-count wpff-sp-skeleton" id="wpff-sp-coverage-worst-country">…</div>
-		<span class="wpff-sp-coverage-sidebar-note" id="wpff-sp-coverage-worst-misses"><span class="wpff-sp-skeleton wpff-sp-skeleton-bar" style="width: 170px;"></span></span>
-		<?php endif; ?>
-		</div>
-
 	</div>
 
 	<p class="wpff-sp-coverage-table-caption"><?php echo esc_html( __( 'Top 10 countries — last 7 days', 'super-preloader-for-cloudflare' ) ); ?></p>
@@ -175,7 +148,14 @@ if ( $wpff_sp_coverage_ready && ! $wpff_sp_coverage_cached_error ) {
 	</div>
 
 	<p class="wpff-sp-coverage-suggestion">
-		<?php echo esc_html( __( 'Consider adding Webshare proxies for:', 'super-preloader-for-cloudflare' ) ); ?>
+		<?php
+		printf(
+			// translators: %1$s is the opening anchor tag, %2$s is the closing anchor tag.
+			esc_html__( 'Consider adding %1$sWebshare%2$s proxies for:', 'super-preloader-for-cloudflare' ),
+			'<a href="https://www.webshare.io/?referral_code=vgg79pzfd876" target="_blank" rel="noopener">',
+			'</a>'
+		);
+		?>
 		<strong id="wpff-sp-coverage-suggested">
 		<?php
 		if ( is_array( $wpff_sp_coverage_7d_summary ) ) {

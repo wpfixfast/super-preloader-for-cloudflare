@@ -83,6 +83,10 @@ class WPFF_SP_Preloader {
 			$status = ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) )
 				? 'working'
 				: 'not_responding';
+
+			if ( 'working' === $status ) {
+				WPFF_SP_Worker_Updater::set_detected_version( wp_remote_retrieve_header( $response, 'x-wpff-worker-version' ) );
+			}
 		}
 
 		set_transient( self::WORKER_STATUS_TRANSIENT, $status, MINUTE_IN_SECONDS );
@@ -98,6 +102,7 @@ class WPFF_SP_Preloader {
 	 */
 	public static function clear_worker_status_cache() {
 		delete_transient( self::WORKER_STATUS_TRANSIENT );
+		WPFF_SP_Worker_Updater::clear_detected_version();
 	}
 
 	/**
@@ -254,6 +259,12 @@ class WPFF_SP_Preloader {
 		if ( empty( $worker ) || empty( $sitemap ) ) {
 			WPFF_SP_Helpers::log( esc_html__( 'Missing required settings: worker or sitemap.', 'super-preloader-for-cloudflare' ) );
 			return;
+		}
+
+		// Update an outdated auto-deployed Worker before testing it — covers
+		// cron-only sites where nobody opens wp-admin to trigger admin_init.
+		if ( ! get_transient( 'wpff_sp_preload_cursor' ) ) {
+			WPFF_SP_Worker_Updater::maybe_redeploy();
 		}
 
 		// Test the Worker itself directly (no proxy involved — same request
