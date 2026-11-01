@@ -53,16 +53,32 @@ document.addEventListener('DOMContentLoaded', function () {
     workerVersionLine.style.display = ''
   }
 
+  // Short failure reason under the badge, with a link to the full one in
+  // the log — only shown while the Worker is not responding.
+  const workerErrorLine = document.getElementById('wpff-sp-worker-error')
+  const workerErrorText = document.getElementById('wpff-sp-worker-error-text')
+
+  function applyWorkerError(data) {
+    if (!workerErrorLine) return
+    if (!data || data.status !== 'not_responding' || !data.error) {
+      workerErrorLine.style.display = 'none'
+      return
+    }
+    workerErrorText.textContent = data.error
+    workerErrorLine.style.display = ''
+  }
+
   const connectionDeletedWarning = document.getElementById('wpff-sp-connection-deleted-warning')
 
-  // Resolves with { status, deleted } (deleted is true/false/null — only ever
-  // non-null when checkDeletion was requested and status is
+  // Resolves with { status, error, deleted } (deleted is true/false/null —
+  // only ever non-null when checkDeletion was requested and status is
   // 'not_responding'), or null on a network/AJAX failure. force=true bypasses
   // the server-side cache — required while polling after a deploy, since the
   // very first (correctly negative, Worker not live yet) result would
   // otherwise get cached for a minute and every later poll would just keep
-  // reading that same stale answer instead of checking again.
-  function fetchWorkerStatus(force, checkDeletion) {
+  // reading that same stale answer instead of checking again. logFailure
+  // writes the full failure reason to the log.
+  function fetchWorkerStatus(force, checkDeletion, logFailure) {
     return fetch(ajaxurl, {
       method: 'POST',
       credentials: 'same-origin',
@@ -71,7 +87,8 @@ document.addEventListener('DOMContentLoaded', function () {
         action: 'wpff_sp_get_worker_status',
         nonce: wpff.workerStatusNonce,
         force: force ? '1' : '0',
-        check_deletion: checkDeletion ? '1' : '0'
+        check_deletion: checkDeletion ? '1' : '0',
+        log_failure: logFailure ? '1' : '0'
       })
     })
       .then(res => res.json())
@@ -79,20 +96,26 @@ document.addEventListener('DOMContentLoaded', function () {
       .catch(() => null)
   }
 
-  function checkWorkerStatus() {
+  // force=true skips the server's one-minute cache — used by the "Check
+  // again" link, which exists for when the problem was fixed outside the
+  // plugin (e.g. in the Cloudflare dashboard) and the user doesn't want to
+  // wait for the cache to expire.
+  function checkWorkerStatus(force) {
     if (!workerStatusBadge) return
     // Silently leave whatever was last shown on failure rather than
     // clobbering it with nothing on a network blip. Requests the deletion
     // check too — this is the page-load/refresh path, not the post-deploy
     // polling loop, so there's no risk of wastefully re-checking deletion
     // on a Worker that was only just created.
-    fetchWorkerStatus(false, true).then(function (data) {
-      if (!data) return
+    return fetchWorkerStatus(!!force, true, true).then(function (data) {
+      if (!data) return null
       applyWorkerStatus(data.status)
       applyWorkerVersion(data)
+      applyWorkerError(data)
       if (connectionDeletedWarning) {
         connectionDeletedWarning.style.display = data.deleted ? '' : 'none'
       }
+      return data
     })
   }
 
@@ -110,10 +133,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function pollWorkerStatusAfterDeploy(attempt) {
     attempt = attempt || 0
 
-    fetchWorkerStatus(true, false).then(function (data) {
+    // Only the final attempt logs a failure — earlier ones are expected to
+    // fail while the new Worker propagates.
+    fetchWorkerStatus(true, false, attempt >= 6).then(function (data) {
       const status = data && data.status
       if (status === 'working' || attempt >= 6) {
         if (status) applyWorkerStatus(status)
+        applyWorkerError(data)
 
         // Confirmed live — reload once, now that there's a real outcome to
         // show, so the sidebar's Cache Coverage card (rendered from
@@ -133,6 +159,24 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   checkWorkerStatus()
+
+  const workerRecheckLink = document.getElementById('wpff-sp-worker-recheck')
+
+  if (workerRecheckLink) {
+    workerRecheckLink.addEventListener('click', function (e) {
+      e.preventDefault()
+      const previousError = workerErrorText.textContent
+      applyWorkerStatus('checking')
+      applyWorkerError(null)
+      checkWorkerStatus(true).then(function (data) {
+        // Network/AJAX failure — put back what was shown before.
+        if (!data) {
+          applyWorkerStatus('not_responding')
+          applyWorkerError({ status: 'not_responding', error: previousError })
+        }
+      })
+    })
+  }
 
   // ============================================================
   // Cache Coverage (sidebar card + Stats tab card) — real visitor
@@ -646,6 +690,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (data.success) {
             showConnected(data.data.workerUrl, data.data.accountName, data.data.zoneName)
             applyWorkerStatus('deploying')
+            applyWorkerError(null)
             pollWorkerStatusAfterDeploy()
             setResultMessage(deployResult, wpff.i18n.deploySuccess, false)
           } else {

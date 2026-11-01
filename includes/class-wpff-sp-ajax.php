@@ -137,6 +137,10 @@ class WPFF_SP_Ajax {
 	 * loop) so a brand new deploy's expected "not responding while
 	 * propagating" window doesn't burn extra API calls checking for
 	 * deletion of a Worker that was just created seconds ago.
+	 *
+	 * $_POST['log_failure'] is opt-in for the same reason: the post-deploy
+	 * polling loop only sets it on its final attempt, so expected failures
+	 * while a new Worker propagates don't end up in the log.
 	 */
 	public static function get_worker_status() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -147,7 +151,9 @@ class WPFF_SP_Ajax {
 
 		$force          = isset( $_POST['force'] ) && '1' === $_POST['force'];
 		$check_deletion = isset( $_POST['check_deletion'] ) && '1' === $_POST['check_deletion'];
-		$status         = WPFF_SP_Preloader::get_worker_status( $force );
+		$log_failure    = isset( $_POST['log_failure'] ) && '1' === $_POST['log_failure'];
+		$status         = WPFF_SP_Preloader::get_worker_status( $force, $log_failure );
+		$error          = 'not_responding' === $status ? WPFF_SP_Preloader::get_cached_worker_error() : null;
 		$deleted        = null;
 
 		if ( $check_deletion && 'not_responding' === $status ) {
@@ -167,6 +173,7 @@ class WPFF_SP_Ajax {
 		wp_send_json_success(
 			array(
 				'status'  => $status,
+				'error'   => $error ? $error['short'] : null,
 				'deleted' => $deleted,
 				'version' => WPFF_SP_Worker_Updater::get_detected_version(),
 				'latest'  => WPFF_SP_WORKER_VERSION,

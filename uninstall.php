@@ -40,6 +40,7 @@ $wpff_sp_log_file   = $wpff_sp_log_dir . '/super-preloader-for-cloudflare-log.ph
 
 // Delete options
 delete_option( 'wpff_sp_worker_url' );
+delete_option( 'wpff_sp_worker_logged_error' );
 delete_option( 'wpff_sp_cf_api_token' );
 delete_option( 'wpff_sp_cf_account_id' );
 delete_option( 'wpff_sp_cf_resolved_account_id' );
@@ -81,6 +82,7 @@ delete_transient( 'wpff_sp_batch_stats' );
 delete_transient( 'wpff_sp_stop_flag' );
 delete_transient( 'wpff_sp_worker_update_retry' );
 delete_transient( 'wpff_sp_worker_status' );
+delete_transient( 'wpff_sp_worker_status_error' );
 delete_transient( 'wpff_sp_urls_tab_cache' );
 delete_transient( 'wpff_sp_cf_coverage_24h' );
 delete_transient( 'wpff_sp_cf_coverage_7d' );

@@ -84,6 +84,17 @@ Cloudflare routes requests to the nearest available edge based on the proxy's ge
 
 Yes. Without proxies, requests go directly from your server and only warm the nearest Cloudflare edge location to your server. Adding proxies from multiple regions is what enables global cache warming.
 
+**Why does the Worker Status say "Not Responding"?**
+
+Your server sent a test request to the Worker and did not get a successful reply. The preloader will not run until this is fixed. The Worker Status card shows a short reason, and "View full error" opens the Logs tab with the technical details. After fixing the problem, click "Check again" in the card to re-check right away. Common causes:
+
+- **Secret mismatch (HTTP 401):** the Worker's secret no longer matches the one saved in the plugin, for example because another site on the same domain deployed over it. Disconnect and use Connect & Deploy again, or for a manual setup, copy the same secret into both the plugin and the Worker.
+- **Address could not be found, or URL not found (HTTP 404):** the Worker URL is wrong, the Worker was deleted, its workers.dev route was turned off, or your workers.dev subdomain was renamed. Deploy the Worker again to get a fresh URL. If this is your account's first Worker, the workers.dev subdomain can take several minutes to go live.
+- **Timed out:** the Worker fetches your homepage before replying. If an uncached homepage takes longer than 10 seconds to load, the check gives up. Speed up the page or check your server.
+- **Could not connect or secure connection failed:** your host is blocking outgoing requests to workers.dev, or its SSL libraries are outdated. Ask your host to allow outgoing HTTPS requests to `*.workers.dev`.
+- **Cloudflare error 1101:** the Worker could not fetch your site, for example because of a redirect loop or an SSL error on your origin server.
+- **Cloudflare error 1027:** your Cloudflare account has used up its daily Workers request limit. It resets daily, or you can upgrade your Workers plan.
+
 ## Screenshots
 
 1. On settings tab you can configure Cloudflare Worker URL, Webshare.io Proxies URL, Sitemap.xml URL, and auto run (Cron) scheduler.
@@ -99,6 +110,12 @@ Yes. Without proxies, requests go directly from your server and only warm the ne
 11. How to check if your Cache is HIT, MISS, or BYPASS.
 
 ## Changelog
+
+### 1.3.3 - 01.11.2026
+
+- **Improved:** When the Worker is not responding, the Worker Status card now shows the reason (for example a secret mismatch, a timeout or a Cloudflare error code) with a link to the full error in the Logs tab
+- **Improved:** The log now records the full technical error when the Worker check fails, including when the preloader stops because the Worker is not accessible, and logs when the Worker is responding again
+- **Added:** "Check again" link in the Worker Status card to re-check a Worker that is not responding without waiting or reloading the page
 
 ### 1.3.2 - 26.10.2026
 

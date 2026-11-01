@@ -846,6 +846,15 @@ table.wpff-sp-stats-table.fixed {
   color: #b45309;
 }
 
+/* Short failure reason under a "Not Responding" badge */
+.wpff-sp-worker-error {
+  color: #b91c1c;
+}
+
+.wpff-sp-worker-error a {
+  white-space: nowrap;
+}
+
 .wpff-sp-sidebar-note {
   font-size: 11px;
   color: #b45309;

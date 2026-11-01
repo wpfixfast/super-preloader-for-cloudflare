@@ -42,6 +42,9 @@ $wpff_sp_worker_status_classes = array(
 // the Worker is working. JS updates it alongside the status badge.
 $wpff_sp_sidebar_worker_version  = 'working' === $wpff_sp_sidebar_worker_status ? WPFF_SP_Worker_Updater::get_detected_version() : 0;
 $wpff_sp_sidebar_worker_outdated = $wpff_sp_sidebar_worker_version && $wpff_sp_sidebar_worker_version < WPFF_SP_WORKER_VERSION;
+
+// Short reason the last live check failed — the full one is in the log.
+$wpff_sp_sidebar_worker_error = 'not_responding' === $wpff_sp_sidebar_worker_status ? WPFF_SP_Preloader::get_cached_worker_error() : null;
 ?>
 
 <div class="wpff-sp-sidebar">
@@ -77,6 +80,11 @@ $wpff_sp_sidebar_worker_outdated = $wpff_sp_sidebar_worker_version && $wpff_sp_s
 		?>
 		</span>
 	</div>
+	<p class="wpff-sp-sidebar-note wpff-sp-worker-error" id="wpff-sp-worker-error"<?php echo $wpff_sp_sidebar_worker_error ? '' : ' style="display:none"'; ?>>
+		<span id="wpff-sp-worker-error-text"><?php echo esc_html( $wpff_sp_sidebar_worker_error ? $wpff_sp_sidebar_worker_error['short'] : '' ); ?></span>
+		<a href="?page=super-preloader-for-cloudflare&#038;tab=logs"><?php echo esc_html( __( 'View full error →', 'super-preloader-for-cloudflare' ) ); ?></a> ·
+		<a href="#" id="wpff-sp-worker-recheck" role="button"><?php echo esc_html( __( 'Check again', 'super-preloader-for-cloudflare' ) ); ?></a>
+	</p>
 	</div>
 
 	<?php // Mode ?>

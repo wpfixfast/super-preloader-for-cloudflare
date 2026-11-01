@@ -5,7 +5,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class WPFF_SP_Preloader {
 
-	const WORKER_STATUS_TRANSIENT = 'wpff_sp_worker_status';
+	const WORKER_STATUS_TRANSIENT    = 'wpff_sp_worker_status';
+	const WORKER_ERROR_TRANSIENT     = 'wpff_sp_worker_status_error';
+	const WORKER_LOGGED_ERROR_OPTION = 'wpff_sp_worker_logged_error';
 
 	/**
 	 * Resolve the currently active Worker URL and shared secret pair, based
@@ -45,16 +47,35 @@ class WPFF_SP_Preloader {
 	}
 
 	/**
+	 * Read why the last live Worker check failed, without making a request.
+	 * Only set while the cached status is 'not_responding'.
+	 *
+	 * @return array{short: string, full: string}|null
+	 */
+	public static function get_cached_worker_error() {
+		$error = get_transient( self::WORKER_ERROR_TRANSIENT );
+
+		return is_array( $error ) ? $error : null;
+	}
+
+	/**
 	 * Get the Worker's status, using the cached value unless $force is true
 	 * or nothing is cached yet. A live check sends a real signed request to
 	 * the configured Worker (the same request shape a normal preload uses)
 	 * and caches the result briefly so repeated calls (e.g. the sidebar
 	 * status card polling on every page load) don't hammer the Worker.
 	 *
-	 * @param bool $force Bypass the cache and check live.
+	 * A failed live check also caches the reason (see describe_worker_failure())
+	 * for the sidebar card. With $log_failure, the full reason is written to
+	 * the log too — once per distinct reason, so an admin browsing the
+	 * settings page doesn't add the same line every minute. The first
+	 * successful check after a logged failure logs the recovery.
+	 *
+	 * @param bool $force       Bypass the cache and check live.
+	 * @param bool $log_failure Log the full reason if a live check fails.
 	 * @return string 'working' | 'not_deployed' | 'not_responding'
 	 */
-	public static function get_worker_status( $force = false ) {
+	public static function get_worker_status( $force = false, $log_failure = false ) {
 		if ( ! $force ) {
 			$cached = self::get_cached_worker_status();
 
@@ -64,6 +85,8 @@ class WPFF_SP_Preloader {
 		}
 
 		list( $worker, $shared_secret ) = self::get_configured_worker();
+
+		$error = null;
 
 		if ( empty( $worker ) ) {
 			$status = 'not_deployed';
@@ -86,12 +109,95 @@ class WPFF_SP_Preloader {
 
 			if ( 'working' === $status ) {
 				WPFF_SP_Worker_Updater::set_detected_version( wp_remote_retrieve_header( $response, 'x-wpff-worker-version' ) );
+			} else {
+				$error = self::describe_worker_failure( $response );
 			}
 		}
 
 		set_transient( self::WORKER_STATUS_TRANSIENT, $status, MINUTE_IN_SECONDS );
 
+		if ( null === $error ) {
+			delete_transient( self::WORKER_ERROR_TRANSIENT );
+
+			// Close the loop on a failure that made it into the log, so the
+			// log never leaves an error looking current after it's resolved.
+			if ( 'working' === $status && get_option( self::WORKER_LOGGED_ERROR_OPTION ) ) {
+				WPFF_SP_Helpers::log( esc_html__( 'Worker is responding again.', 'super-preloader-for-cloudflare' ) );
+			}
+
+			delete_option( self::WORKER_LOGGED_ERROR_OPTION );
+		} else {
+			set_transient( self::WORKER_ERROR_TRANSIENT, $error, MINUTE_IN_SECONDS );
+
+			if ( $log_failure && get_option( self::WORKER_LOGGED_ERROR_OPTION ) !== $error['full'] ) {
+				// translators: %s is the technical reason the Worker check failed (HTTP code and response, or connection error).
+				WPFF_SP_Helpers::log( sprintf( esc_html__( 'Worker status check failed: %s', 'super-preloader-for-cloudflare' ), $error['full'] ) );
+				update_option( self::WORKER_LOGGED_ERROR_OPTION, $error['full'], false );
+			}
+		}
+
 		return $status;
+	}
+
+	/**
+	 * Turn a failed Worker check response into a short, plain-language reason
+	 * for the sidebar card and a full technical one for the log.
+	 *
+	 * @param array|WP_Error $response The wp_remote_get() result.
+	 * @return array{short: string, full: string}
+	 */
+	private static function describe_worker_failure( $response ) {
+		if ( is_wp_error( $response ) ) {
+			$message = $response->get_error_message();
+
+			if ( preg_match( '/cURL error 6:|resolve host/i', $message ) ) {
+				$short = __( "The Worker's address could not be found.", 'super-preloader-for-cloudflare' );
+			} elseif ( preg_match( '/cURL error 28:|timed out/i', $message ) ) {
+				$short = __( 'The Worker took longer than 10 seconds to reply.', 'super-preloader-for-cloudflare' );
+			} elseif ( preg_match( '/cURL error (35|60):|SSL/i', $message ) ) {
+				$short = __( 'A secure connection to the Worker failed.', 'super-preloader-for-cloudflare' );
+			} elseif ( preg_match( '/cURL error 7:|connect/i', $message ) ) {
+				$short = __( 'Your server could not connect to the Worker.', 'super-preloader-for-cloudflare' );
+			} else {
+				$short = __( 'The request to the Worker failed.', 'super-preloader-for-cloudflare' );
+			}
+
+			return array(
+				'short' => $short,
+				'full'  => $message,
+			);
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		$body = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( wp_remote_retrieve_body( $response ) ) ) );
+
+		if ( mb_strlen( $body ) > 300 ) {
+			$body = mb_substr( $body, 0, 300 ) . '…';
+		}
+
+		// Cloudflare's own error responses carry a 4-digit code, e.g. "error code: 1101".
+		$cf_code = preg_match( '/error\s*(?:code)?:?\s*(1\d{3})\b/i', $body, $matches ) ? (int) $matches[1] : 0;
+
+		if ( 1101 === $cf_code ) {
+			$short = __( 'The Worker crashed while fetching your site (Cloudflare error 1101).', 'super-preloader-for-cloudflare' );
+		} elseif ( 1027 === $cf_code ) {
+			$short = __( 'Daily Worker request limit reached (Cloudflare error 1027).', 'super-preloader-for-cloudflare' );
+		} elseif ( $cf_code ) {
+			// translators: %d is the Cloudflare error code, e.g. 1042.
+			$short = sprintf( __( 'Cloudflare returned error %d.', 'super-preloader-for-cloudflare' ), $cf_code );
+		} elseif ( 401 === $code ) {
+			$short = __( "The Worker's secret doesn't match this site (HTTP 401).", 'super-preloader-for-cloudflare' );
+		} elseif ( 404 === $code ) {
+			$short = __( 'The Worker URL was not found (HTTP 404).', 'super-preloader-for-cloudflare' );
+		} else {
+			// translators: %d is the HTTP status code the Worker returned.
+			$short = sprintf( __( 'The Worker returned HTTP %d.', 'super-preloader-for-cloudflare' ), $code );
+		}
+
+		return array(
+			'short' => $short,
+			'full'  => '' !== $body ? sprintf( 'HTTP %d: %s', $code, $body ) : sprintf( 'HTTP %d', $code ),
+		);
 	}
 
 	/**
@@ -102,6 +208,7 @@ class WPFF_SP_Preloader {
 	 */
 	public static function clear_worker_status_cache() {
 		delete_transient( self::WORKER_STATUS_TRANSIENT );
+		delete_transient( self::WORKER_ERROR_TRANSIENT );
 		WPFF_SP_Worker_Updater::clear_detected_version();
 	}
 
@@ -276,7 +383,16 @@ class WPFF_SP_Preloader {
 		// failure there could just as easily mean one dead proxy as a broken
 		// Worker — this check isolates the Worker's own reachability.
 		if ( ! get_transient( 'wpff_sp_preload_cursor' ) && 'working' !== self::get_worker_status( true ) ) {
-			WPFF_SP_Helpers::log( esc_html__( 'Preloader stopped: the Worker is not accessible.', 'super-preloader-for-cloudflare' ) );
+			$error = self::get_cached_worker_error();
+
+			if ( $error ) {
+				// translators: %s is the technical reason the Worker check failed (HTTP code and response, or connection error).
+				WPFF_SP_Helpers::log( sprintf( esc_html__( 'Preloader stopped: the Worker is not accessible (%s).', 'super-preloader-for-cloudflare' ), $error['full'] ) );
+				// Mark it logged so the next successful check logs the recovery.
+				update_option( self::WORKER_LOGGED_ERROR_OPTION, $error['full'], false );
+			} else {
+				WPFF_SP_Helpers::log( esc_html__( 'Preloader stopped: the Worker is not accessible.', 'super-preloader-for-cloudflare' ) );
+			}
 			return;
 		}
 

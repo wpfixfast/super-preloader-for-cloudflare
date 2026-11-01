@@ -85,14 +85,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</li>
 	</ul>
 	<h4><?php echo esc_html( __( "What's New", 'super-preloader-for-cloudflare' ) ); ?></h4>
+	<h5><?php echo esc_html( __( 'Version 1.3.3', 'super-preloader-for-cloudflare' ) ); ?></h5>
+	<ul class="ul-disc">
+		<li><?php echo esc_html__( 'Improved: When the Worker is not responding, the Worker Status card now shows the reason (for example a secret mismatch, a timeout or a Cloudflare error code) with a link to the full error in the Logs tab.', 'super-preloader-for-cloudflare' ); ?></li>
+		<li><?php echo esc_html__( 'Improved: The log now records the full technical error when the Worker check fails, including when the preloader stops because the Worker is not accessible, and logs when the Worker is responding again.', 'super-preloader-for-cloudflare' ); ?></li>
+		<li><?php echo esc_html__( 'Added: "Check again" link in the Worker Status card to re-check a Worker that is not responding without waiting or reloading the page.', 'super-preloader-for-cloudflare' ); ?></li>
+	</ul>
 	<h5><?php echo esc_html( __( 'Version 1.3.2', 'super-preloader-for-cloudflare' ) ); ?></h5>
 	<ul class="ul-disc">
 		<li><?php echo esc_html__( 'Fixed: Worker reported URLs as "Already cached" after a cache purge without actually warming the edge cache. The log now shows the real edge cache status (HIT, MISS, etc.) for every URL.', 'super-preloader-for-cloudflare' ); ?></li>
 		<li><?php echo esc_html__( 'Improved: Automatically deployed Workers are updated automatically. Manually deployed Workers show a notice when the Worker script needs to be updated.', 'super-preloader-for-cloudflare' ); ?></li>
 		<li><?php echo esc_html__( 'Removed: Worst Coverage card from the Coverage tab. It ranked countries by number of misses, so it usually showed the busiest country rather than the one with the poorest coverage.', 'super-preloader-for-cloudflare' ); ?></li>
-	</ul>
-	<h5><?php echo esc_html( __( 'Version 1.3.1', 'super-preloader-for-cloudflare' ) ); ?></h5>
-	<ul class="ul-disc">
-		<li><?php echo esc_html__( 'Fixed: Exclusions tab pagination links pointed to admin-ajax.php on a fresh page visit instead of the settings page, so clicking to page 2 or beyond failed.', 'super-preloader-for-cloudflare' ); ?></li>
 	</ul>
 </div>
