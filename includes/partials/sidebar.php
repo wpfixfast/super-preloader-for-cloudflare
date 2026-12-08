@@ -97,7 +97,7 @@ $wpff_sp_sidebar_worker_error = 'not_responding' === $wpff_sp_sidebar_worker_sta
 		<?php echo esc_html( $wpff_sp_sidebar_mode_label ); ?>
 	</div>
 	<?php if ( $wpff_sp_sidebar_full_proxy ) : ?>
-	<p class="wpff-sp-sidebar-note"><?php echo esc_html( __( 'As every URL will hit each proxy, run times may be significantly longer in this mode.', 'super-preloader-for-cloudflare' ) ); ?></p>
+	<p class="wpff-sp-sidebar-note"><?php echo esc_html( __( 'As every URL is sent through multiple proxies, run times may be significantly longer in this mode.', 'super-preloader-for-cloudflare' ) ); ?></p>
 	<?php endif; ?>    
 	</div>
 

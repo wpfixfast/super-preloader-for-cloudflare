@@ -491,7 +491,7 @@ $wpff_sp_current  = new DateTime( 'now', $wpff_sp_timezone );
 			<?php checked( get_option( 'wpff_sp_full_proxy_pass' ), '1' ); ?>
 			/>
 			<label for="wpff_sp_full_proxy_pass">
-			<?php echo esc_html( __( 'Send every URL through every proxy.', 'super-preloader-for-cloudflare' ) ); ?>
+			<?php echo esc_html( __( 'Send every URL through multiple proxies.', 'super-preloader-for-cloudflare' ) ); ?>
 			<p class="long-description wpff-sp-warning-text">
 				<img class="wpff-sp-settings-form-alert-icon" src="<?php echo esc_url( WPFF_SP_PLUGIN_URL . 'images/alert.svg' ); ?>" width="14" height="14" alt="Alert icon" />  
 				<?php echo esc_html( __( 'Switching modes will clear existing stats.', 'super-preloader-for-cloudflare' ) ); ?>
@@ -499,6 +499,119 @@ $wpff_sp_current  = new DateTime( 'now', $wpff_sp_timezone );
 			</label>
 		</td>
 		</tr>
+
+		<?php
+		$wpff_sp_full_proxy_pass_on = ( '1' === get_option( 'wpff_sp_full_proxy_pass' ) );
+		$wpff_sp_proxies_per_url    = absint( get_option( 'wpff_sp_proxies_per_url', 0 ) );
+		$wpff_sp_known_proxy_count  = absint( get_option( 'wpff_sp_proxy_count', 0 ) );
+		?>
+		<tr id="wpff_sp_proxies_per_url_row"<?php echo $wpff_sp_full_proxy_pass_on ? '' : ' style="display: none;"'; ?>>
+		<th>
+			<label for="wpff_sp_proxies_per_url"><?php echo esc_html( __( 'Proxies per URL', 'super-preloader-for-cloudflare' ) ); ?></label>
+		</th>
+		<td>
+			<input
+			type="number"
+			name="wpff_sp_proxies_per_url"
+			id="wpff_sp_proxies_per_url"
+			value="<?php echo $wpff_sp_proxies_per_url ? esc_attr( $wpff_sp_proxies_per_url ) : ''; ?>"
+			min="1"
+			step="1"
+			placeholder="<?php echo esc_attr( __( 'All', 'super-preloader-for-cloudflare' ) ); ?>"
+			style="width: 80px;"
+			/>
+			<?php if ( $wpff_sp_known_proxy_count > 0 ) : ?>
+			<span class="default-value-text">
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: %d: number of proxies in the proxy list */
+						_n( 'Your proxy list has %d proxy.', 'Your proxy list has %d proxies.', $wpff_sp_known_proxy_count, 'super-preloader-for-cloudflare' ),
+						$wpff_sp_known_proxy_count
+					)
+				);
+				?>
+			</span>
+			<?php endif; ?>
+			<p class="long-description">
+				<?php echo esc_html( __( 'Maximum number of proxies each URL is sent through. Leave empty to use all proxies.', 'super-preloader-for-cloudflare' ) ); ?>
+			</p>
+		</td>
+		</tr>
+
+		<?php
+		// Random selection only matters when the limit is below the proxy count
+		// (otherwise every proxy is used anyway). A count of 0 means unknown, so
+		// the row stays available. The number shown is capped at the count.
+		$wpff_sp_random_matters = $wpff_sp_proxies_per_url > 0
+			&& ( 0 === $wpff_sp_known_proxy_count || $wpff_sp_proxies_per_url < $wpff_sp_known_proxy_count );
+		$wpff_sp_first_n        = $wpff_sp_known_proxy_count > 0 ? min( max( 1, $wpff_sp_proxies_per_url ), $wpff_sp_known_proxy_count ) : max( 1, $wpff_sp_proxies_per_url );
+		/* translators: %d: number of proxies (the Proxies per URL value) */
+		$wpff_sp_first_n_singular = __( 'Pick a different random set of proxies for each URL. When unchecked, the first %d proxy in your list is used.', 'super-preloader-for-cloudflare' );
+		/* translators: %d: number of proxies (the Proxies per URL value) */
+		$wpff_sp_first_n_plural = __( 'Pick a different random set of proxies for each URL. When unchecked, the first %d proxies in your list are used.', 'super-preloader-for-cloudflare' );
+		?>
+		<tr id="wpff_sp_random_proxies_row"<?php echo ( $wpff_sp_full_proxy_pass_on && $wpff_sp_random_matters ) ? '' : ' style="display: none;"'; ?>>
+		<th>
+			<label for="wpff_sp_random_proxies"><?php echo esc_html( __( 'Random Proxy Selection', 'super-preloader-for-cloudflare' ) ); ?></label>
+		</th>
+		<td>
+			<input
+			type="checkbox"
+			name="wpff_sp_random_proxies"
+			id="wpff_sp_random_proxies"
+			value="1"
+			<?php checked( get_option( 'wpff_sp_random_proxies', '1' ), '1' ); ?>
+			/>
+			<label
+			for="wpff_sp_random_proxies"
+			id="wpff_sp_random_proxies_text"
+			data-singular="<?php echo esc_attr( $wpff_sp_first_n_singular ); ?>"
+			data-plural="<?php echo esc_attr( $wpff_sp_first_n_plural ); ?>"
+			data-proxy-count="<?php echo esc_attr( $wpff_sp_known_proxy_count ); ?>"
+			>
+			<?php echo esc_html( sprintf( 1 === $wpff_sp_first_n ? $wpff_sp_first_n_singular : $wpff_sp_first_n_plural, $wpff_sp_first_n ) ); ?>
+			</label>
+		</td>
+		</tr>
+
+		<script>
+		// Proxies per URL and Random Proxy Selection only apply to Full Proxy Pass Mode.
+		// Random Proxy Selection additionally needs a limit below the proxy count
+		// (otherwise every proxy is used anyway), and its text shows that limit.
+		( function () {
+			const fullProxyPass = document.getElementById( 'wpff_sp_full_proxy_pass' );
+			const limitInput    = document.getElementById( 'wpff_sp_proxies_per_url' );
+			const limitRow      = document.getElementById( 'wpff_sp_proxies_per_url_row' );
+			const randomRow     = document.getElementById( 'wpff_sp_random_proxies_row' );
+			const randomText    = document.getElementById( 'wpff_sp_random_proxies_text' );
+
+			if ( ! fullProxyPass || ! limitInput || ! limitRow || ! randomRow || ! randomText ) {
+				return;
+			}
+
+			// 0 means the proxy count is unknown.
+			const proxyCount = parseInt( randomText.dataset.proxyCount, 10 ) || 0;
+
+			const update = function () {
+				const limit         = parseInt( limitInput.value, 10 ) || 0;
+				const randomMatters = limit > 0 && ( 0 === proxyCount || limit < proxyCount );
+
+				limitRow.style.display  = fullProxyPass.checked ? '' : 'none';
+				randomRow.style.display = ( fullProxyPass.checked && randomMatters ) ? '' : 'none';
+
+				if ( randomMatters ) {
+					const firstN = proxyCount > 0 ? Math.min( limit, proxyCount ) : limit;
+					const text   = 1 === firstN ? randomText.dataset.singular : randomText.dataset.plural;
+
+					randomText.textContent = text.replace( '%d', firstN );
+				}
+			};
+
+			fullProxyPass.addEventListener( 'change', update );
+			limitInput.addEventListener( 'input', update );
+		}() );
+		</script>
 
 		<tr>
 		<th>

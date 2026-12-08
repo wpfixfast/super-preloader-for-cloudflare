@@ -58,7 +58,9 @@ It pre-warms Cloudflare's edge caches globally, reducing Time to First Byte (TTF
 
 **What is Full Proxy Pass mode?**
 
-Full Proxy Pass sends every URL through every proxy in your list, maximizing the number of Cloudflare edge locations warmed in a single run. It significantly increases run time and request volume, so it's best used occasionally rather than as your regular scheduled interval. Per-URL stats are not recorded in this mode.
+Full Proxy Pass sends every URL through multiple proxies (all proxies in your list by default), maximizing the number of Cloudflare edge locations warmed in a single run. It significantly increases run time and request volume, so it's best used occasionally rather than as your regular scheduled interval. Per-URL stats are not recorded in this mode.
+
+If you have a large proxy list, use the **Proxies per URL** setting to limit how many proxies each URL is sent through. By default each URL gets its own random set of proxies, so over several runs your whole list is used. Uncheck **Random Proxy Selection** to always use the first proxies in your list instead.
 
 **How many proxies do I need?**
 
@@ -100,7 +102,7 @@ Your server sent a test request to the Worker and did not get a successful reply
 1. On settings tab you can configure Cloudflare Worker URL, Webshare.io Proxies URL, Sitemap.xml URL, and auto run (Cron) scheduler.
 2. Auto Run Interval displays the Next scheduled run and Auto Run Start Time lets you adjust the exact moment to start the preloader.
 3. Sidebar shows current mode, running or idle status, last run times, URL count and proxy count. Stop Preloader button allows stopping the current operation.
-4. Full proxy pass mode allows sending every URL through every proxy for maximum Cloudflare edge coverage.
+4. Full proxy pass mode allows sending every URL through multiple proxies for maximum Cloudflare edge coverage.
 5. The Stats tab displays detailed information on edge locations where your URLs are cached.
 6. If full proxy pass mode is selected, per-URL stats are not recorded.
 7. Logs tab with Auto refresh feature helps you follow the live HTTP responses and keep track of other important events.
@@ -110,6 +112,16 @@ Your server sent a test request to the Worker and did not get a successful reply
 11. How to check if your Cache is HIT, MISS, or BYPASS.
 
 ## Changelog
+
+### 1.3.4 - 08.12.2026
+
+- **Added:** Proxies per URL setting to limit how many proxies Full Proxy Pass Mode sends each URL through, useful for large proxy lists
+- **Added:** Random Proxy Selection setting (on by default) to pick a different random set of proxies for each URL, or use the first proxies in your list when unchecked
+- **Improved:** The log now shows which proxy from your list was used for each URL (for example "proxy 3 of 10"), without showing proxy usernames or passwords
+- **Fixed:** Full Proxy Pass Mode silently warmed nothing (or warmed without proxies) when the proxy list was empty or could not be downloaded. It now stops and logs the reason
+- **Fixed:** An error or rate-limit response from the proxy provider was counted as a proxy. Only valid ip:port:username:password lines are now used
+- **Fixed:** After stopping the preloader, the next run reused the stopped run's URL list for up to 24 hours, ignoring any settings changed in between. Each run now starts with a fresh list
+- **Tested:** Compatible with WordPress 7.2
 
 ### 1.3.3 - 01.11.2026
 

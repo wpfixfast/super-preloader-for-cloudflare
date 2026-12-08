@@ -85,16 +85,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</li>
 	</ul>
 	<h4><?php echo esc_html( __( "What's New", 'super-preloader-for-cloudflare' ) ); ?></h4>
+	<h5><?php echo esc_html( __( 'Version 1.3.4', 'super-preloader-for-cloudflare' ) ); ?></h5>
+	<ul class="ul-disc">
+		<li><?php echo esc_html__( 'Added: Proxies per URL setting to limit how many proxies Full Proxy Pass Mode sends each URL through, useful for large proxy lists.', 'super-preloader-for-cloudflare' ); ?></li>
+		<li><?php echo esc_html__( 'Added: Random Proxy Selection setting (on by default) to pick a different random set of proxies for each URL, or use the first proxies in your list when unchecked.', 'super-preloader-for-cloudflare' ); ?></li>
+		<li><?php echo esc_html__( 'Improved: The log now shows which proxy from your list was used for each URL (for example "proxy 3 of 10"), without showing proxy usernames or passwords.', 'super-preloader-for-cloudflare' ); ?></li>
+		<li><?php echo esc_html__( 'Fixed: Full Proxy Pass Mode silently warmed nothing (or warmed without proxies) when the proxy list was empty or could not be downloaded. It now stops and logs the reason.', 'super-preloader-for-cloudflare' ); ?></li>
+		<li><?php echo esc_html__( 'Fixed: An error or rate-limit response from the proxy provider was counted as a proxy. Only valid ip:port:username:password lines are now used.', 'super-preloader-for-cloudflare' ); ?></li>
+		<li><?php echo esc_html__( 'Fixed: After stopping the preloader, the next run reused the stopped run\'s URL list for up to 24 hours, ignoring any settings changed in between. Each run now starts with a fresh list.', 'super-preloader-for-cloudflare' ); ?></li>
+		<li><?php echo esc_html__( 'Tested: Compatible with WordPress 7.2.', 'super-preloader-for-cloudflare' ); ?></li>
+	</ul>
 	<h5><?php echo esc_html( __( 'Version 1.3.3', 'super-preloader-for-cloudflare' ) ); ?></h5>
 	<ul class="ul-disc">
 		<li><?php echo esc_html__( 'Improved: When the Worker is not responding, the Worker Status card now shows the reason (for example a secret mismatch, a timeout or a Cloudflare error code) with a link to the full error in the Logs tab.', 'super-preloader-for-cloudflare' ); ?></li>
 		<li><?php echo esc_html__( 'Improved: The log now records the full technical error when the Worker check fails, including when the preloader stops because the Worker is not accessible, and logs when the Worker is responding again.', 'super-preloader-for-cloudflare' ); ?></li>
 		<li><?php echo esc_html__( 'Added: "Check again" link in the Worker Status card to re-check a Worker that is not responding without waiting or reloading the page.', 'super-preloader-for-cloudflare' ); ?></li>
-	</ul>
-	<h5><?php echo esc_html( __( 'Version 1.3.2', 'super-preloader-for-cloudflare' ) ); ?></h5>
-	<ul class="ul-disc">
-		<li><?php echo esc_html__( 'Fixed: Worker reported URLs as "Already cached" after a cache purge without actually warming the edge cache. The log now shows the real edge cache status (HIT, MISS, etc.) for every URL.', 'super-preloader-for-cloudflare' ); ?></li>
-		<li><?php echo esc_html__( 'Improved: Automatically deployed Workers are updated automatically. Manually deployed Workers show a notice when the Worker script needs to be updated.', 'super-preloader-for-cloudflare' ); ?></li>
-		<li><?php echo esc_html__( 'Removed: Worst Coverage card from the Coverage tab. It ranked countries by number of misses, so it usually showed the busiest country rather than the one with the poorest coverage.', 'super-preloader-for-cloudflare' ); ?></li>
 	</ul>
 </div>

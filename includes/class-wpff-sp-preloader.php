@@ -241,6 +241,9 @@ class WPFF_SP_Preloader {
 			delete_transient( 'wpff_sp_stop_flag' );
 			delete_transient( 'wpff_sp_batch_stats' );
 			delete_transient( 'wpff_sp_preload_cursor' );
+			// Also cleared in handle_stop(); repeated here in case the first
+			// batch saved the queue after the Stop button cleared it.
+			delete_transient( 'wpff_sp_preload_urls' );
 			WPFF_SP_Helpers::log( __( 'Preloader stopped by user.', 'super-preloader-for-cloudflare' ) );
 			return true;
 		}
@@ -249,7 +252,9 @@ class WPFF_SP_Preloader {
 
 	/**
 	 * Parse a raw proxy list string into a clean indexed array.
-	 * Filters out any empty lines.
+	 * Keeps only lines in the ip:port:username:password format, so empty
+	 * lines and anything else in the response (such as an error message from
+	 * the proxy provider) are never counted or used as a proxy.
 	 *
 	 * @param string $raw Raw proxy list body (one proxy per line).
 	 * @return array Indexed array of proxy strings.
@@ -257,9 +262,40 @@ class WPFF_SP_Preloader {
 	private static function parse_proxies( $raw ) {
 		return array_values(
 			array_filter(
-				array_map( 'trim', preg_split( '/\r?\n/', $raw ) )
+				array_map( 'trim', preg_split( '/\r?\n/', $raw ) ),
+				function ( $line ) {
+					return substr_count( $line, ':' ) === 3;
+				}
 			)
 		);
+	}
+
+	/**
+	 * Download and parse the proxy list. Only an HTTP 200 response counts:
+	 * an error page or rate-limit response from the provider is a failure,
+	 * not a list.
+	 *
+	 * @param string $proxy_url Proxy list URL.
+	 * @return array|WP_Error Indexed array of valid proxy strings, or WP_Error.
+	 */
+	private static function fetch_proxies( $proxy_url ) {
+		$response = wp_remote_get( $proxy_url );
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+
+		if ( 200 !== $code ) {
+			return new WP_Error(
+				'wpff_sp_proxy_list_http',
+				// translators: %d is the HTTP status code returned by the proxy list URL.
+				sprintf( __( 'HTTP %d', 'super-preloader-for-cloudflare' ), $code )
+			);
+		}
+
+		return self::parse_proxies( wp_remote_retrieve_body( $response ) );
 	}
 
 	/**
@@ -274,10 +310,10 @@ class WPFF_SP_Preloader {
 		$count = 0;
 
 		if ( ! empty( $proxy_url ) ) {
-			$response = wp_remote_get( $proxy_url );
+			$proxies = self::fetch_proxies( $proxy_url );
 
-			if ( ! is_wp_error( $response ) ) {
-				$count = count( self::parse_proxies( wp_remote_retrieve_body( $response ) ) );
+			if ( ! is_wp_error( $proxies ) ) {
+				$count = count( $proxies );
 			}
 		}
 
@@ -293,11 +329,15 @@ class WPFF_SP_Preloader {
 	 * inside the loop for each URL.
 	 *
 	 * Full Proxy Pass mode: returns an expanded array of url+proxy pair arrays
-	 * so that every URL is sent through every proxy. The main loop does not
-	 * need to know which mode is active — it just processes the queue.
+	 * so that every URL is sent through every proxy, or through the number of
+	 * proxies set in "Proxies per URL". When that limit is below the proxy
+	 * count, each URL gets either its own random set of proxies (Random Proxy
+	 * Selection, the default) or the first N proxies in the list. The main
+	 * loop does not need to know which mode is active — it just processes
+	 * the queue.
 	 *
 	 * @param array $urls    Flat array of URLs from the sitemap.
-	 * @param array $proxies Indexed array of raw proxy strings (ip:port:user:pass).
+	 * @param array $proxies Indexed array of valid proxy strings (ip:port:user:pass), from parse_proxies().
 	 * @param bool  $full_proxy_pass Whether Full Proxy Pass mode is enabled.
 	 * @return array Queue of items to process.
 	 */
@@ -306,21 +346,52 @@ class WPFF_SP_Preloader {
 			return $urls;
 		}
 
+		$per_url    = self::get_proxies_per_url( $proxies );
+		$use_random = $per_url < count( $proxies ) && '1' === get_option( 'wpff_sp_random_proxies', '1' );
+
+		$total     = count( $proxies );
+		$positions = array_keys( $proxies );
+
 		$queue = array();
 		foreach ( $urls as $url ) {
-			foreach ( $proxies as $proxy_candidate ) {
-				if ( substr_count( $proxy_candidate, ':' ) === 3 ) {
-					[$ip, $port, $user, $pass] = explode( ':', $proxy_candidate );
-					$queue[]                   = array(
-						'url'   => $url,
-						'proxy' => "$ip:$port",
-						'auth'  => "$user:$pass",
-					);
-				}
+			// Pick list positions rather than proxy strings, so the log can say
+			// which proxy was used ("proxy 3 of 10") without showing credentials.
+			if ( $use_random ) {
+				$url_positions = $positions;
+				shuffle( $url_positions );
+				$url_positions = array_slice( $url_positions, 0, $per_url );
+			} else {
+				$url_positions = array_slice( $positions, 0, $per_url );
+			}
+
+			foreach ( $url_positions as $position ) {
+				[$ip, $port, $user, $pass] = explode( ':', $proxies[ $position ] );
+				$queue[]                   = array(
+					'url'   => $url,
+					'proxy' => "$ip:$port",
+					'auth'  => "$user:$pass",
+					'num'   => $position + 1,
+					'total' => $total,
+				);
 			}
 		}
 
 		return $queue;
+	}
+
+	/**
+	 * Number of proxies each URL is sent through in Full Proxy Pass mode:
+	 * the "Proxies per URL" setting, capped at the number of proxies.
+	 * An empty setting means all proxies.
+	 *
+	 * @param array $proxies Indexed array of valid proxy strings (from parse_proxies()).
+	 * @return int Proxies per URL.
+	 */
+	private static function get_proxies_per_url( $proxies ) {
+		$available = count( $proxies );
+		$limit     = absint( get_option( 'wpff_sp_proxies_per_url', 0 ) );
+
+		return ( $limit > 0 ) ? min( $limit, $available ) : $available;
 	}
 
 	/**
@@ -400,18 +471,30 @@ class WPFF_SP_Preloader {
 		$proxies         = array();
 
 		if ( ! empty( $proxy_url ) ) {
-			$proxy_list = wp_remote_get( $proxy_url );
+			$proxy_list = self::fetch_proxies( $proxy_url );
 
 			if ( is_wp_error( $proxy_list ) ) {
 				// translators: %s is the error message from the proxy list request.
 				WPFF_SP_Helpers::log( sprintf( esc_html__( 'Failed to download proxy list: %s', 'super-preloader-for-cloudflare' ), $proxy_list->get_error_message() ) );
 			} else {
-				$proxies = self::parse_proxies( wp_remote_retrieve_body( $proxy_list ) );
+				$proxies = $proxy_list;
 			}
 		}
 
 		$queue = get_transient( 'wpff_sp_preload_urls' );
 		if ( ! is_array( $queue ) ) {
+			// Full Proxy Pass is pointless without proxies: stop with a clear
+			// reason instead of silently warming nothing (or warming without
+			// proxies) and reporting "0 URLs x 0 proxies".
+			if ( $full_proxy_pass && empty( $proxies ) ) {
+				if ( empty( $proxy_url ) ) {
+					WPFF_SP_Helpers::log( esc_html__( 'Preloader stopped: Full Proxy Pass Mode needs a proxy list, but no Proxy List URL is set.', 'super-preloader-for-cloudflare' ) );
+				} else {
+					WPFF_SP_Helpers::log( esc_html__( 'Preloader stopped: Full Proxy Pass Mode needs proxies, but no valid proxies were found in the proxy list (expected format: ip:port:username:password).', 'super-preloader-for-cloudflare' ) );
+				}
+				return;
+			}
+
 			$urls = WPFF_SP_Helpers::get_sitemap_urls( $sitemap );
 
 			if ( is_wp_error( $urls ) ) {
@@ -468,26 +551,31 @@ class WPFF_SP_Preloader {
 		foreach ( $batch as $item ) {
 			// Normalise item — in normal mode item is a plain URL string,
 			// in Full Proxy Pass mode it is an array with url, proxy, auth keys
+			// plus the proxy's position in the list (num of total).
 			if ( is_array( $item ) ) {
-				$url       = $item['url'];
-				$proxy     = $item['proxy'];
-				$auth      = $item['auth'];
-				$use_proxy = true;
+				$url         = $item['url'];
+				$proxy       = $item['proxy'];
+				$auth        = $item['auth'];
+				$proxy_num   = isset( $item['num'] ) ? (int) $item['num'] : 0;
+				$proxy_total = isset( $item['total'] ) ? (int) $item['total'] : 0;
+				$use_proxy   = true;
 			} else {
-				$url       = $item;
-				$use_proxy = false;
-				$proxy     = '';
-				$auth      = '';
+				$url         = $item;
+				$use_proxy   = false;
+				$proxy       = '';
+				$auth        = '';
+				$proxy_num   = 0;
+				$proxy_total = 0;
 
 				// Normal mode — pick a random proxy if available
 				if ( ! empty( $proxies ) ) {
-					$proxy_candidate = $proxies[ array_rand( $proxies ) ];
-					if ( substr_count( $proxy_candidate, ':' ) === 3 ) {
-						[$ip, $port, $user, $pass] = explode( ':', $proxy_candidate );
-						$use_proxy                 = true;
-						$proxy                     = "$ip:$port";
-						$auth                      = "$user:$pass";
-					}
+					$position                  = array_rand( $proxies );
+					[$ip, $port, $user, $pass] = explode( ':', $proxies[ $position ] );
+					$use_proxy                 = true;
+					$proxy                     = "$ip:$port";
+					$auth                      = "$user:$pass";
+					$proxy_num                 = $position + 1;
+					$proxy_total               = count( $proxies );
 				}
 			}
 
@@ -495,8 +583,14 @@ class WPFF_SP_Preloader {
 			$target_url = $worker . '?url=' . urlencode( $url ) . '&token=' . $token;
 
 			if ( $use_proxy ) {
-				// translators: %1$s is the URL being warmed, %2$s is the proxy IP and port.
-				WPFF_SP_Helpers::log( sprintf( esc_html__( 'Warming: %1$s via %2$s', 'super-preloader-for-cloudflare' ), $url, $proxy ) );
+				if ( $proxy_num > 0 && $proxy_total > 0 ) {
+					// translators: %1$s is the URL being warmed, %2$s is the proxy IP and port, %3$d is the proxy's position in the proxy list, %4$d is the number of proxies in the list.
+					WPFF_SP_Helpers::log( sprintf( esc_html__( 'Warming: %1$s via %2$s (proxy %3$d of %4$d)', 'super-preloader-for-cloudflare' ), $url, $proxy, $proxy_num, $proxy_total ) );
+				} else {
+					// Queue built before 1.3.4 (no position stored).
+					// translators: %1$s is the URL being warmed, %2$s is the proxy IP and port.
+					WPFF_SP_Helpers::log( sprintf( esc_html__( 'Warming: %1$s via %2$s', 'super-preloader-for-cloudflare' ), $url, $proxy ) );
+				}
 				$response = WPFF_SP_Http_Request::request( $target_url, $proxy, $auth );
 			} else {
 				// translators: %s is the URL being warmed directly from the server.
@@ -568,7 +662,7 @@ class WPFF_SP_Preloader {
 			if ( $full_proxy_pass ) {
 				// Full Proxy Pass — store simple summary stats
 				$url_count   = count( array_unique( array_column( array_filter( $queue, 'is_array' ), 'url' ) ) );
-				$proxy_count = count( $proxies );
+				$proxy_count = self::get_proxies_per_url( $proxies );
 				$edges       = isset( $stats['_edges'] ) ? $stats['_edges'] : array();
 
 				update_option(

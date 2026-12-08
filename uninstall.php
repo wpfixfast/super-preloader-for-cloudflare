@@ -71,6 +71,8 @@ delete_option( 'wpff_sp_delete_data_on_uninstall' );
 delete_option( 'wpff_sp_log_migrated' );
 delete_option( 'wpff_sp_last_run_meta' );
 delete_option( 'wpff_sp_full_proxy_pass' );
+delete_option( 'wpff_sp_proxies_per_url' );
+delete_option( 'wpff_sp_random_proxies' );
 delete_option( 'wpff_sp_admin_bar_shortcut' );
 delete_option( 'wpff_sp_excluded_keywords' );
 delete_option( 'wpff_sp_excluded_urls' );

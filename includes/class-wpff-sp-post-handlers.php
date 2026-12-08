@@ -133,6 +133,25 @@ class WPFF_SP_Post_Handlers {
 				delete_option( 'wpff_sp_full_proxy_pass' );
 			}
 
+			// Proxies per URL (Full Proxy Pass). Empty, 0, negative or non-numeric
+			// means "all proxies", stored as a missing option. (Not absint(): it
+			// would turn -3 into 3.) A value above the proxy count is kept as-is
+			// and capped when the queue is built, so it stays valid if the proxy
+			// list changes later.
+			if ( isset( $_POST['wpff_sp_proxies_per_url'] ) ) {
+				$wpff_sp_proxies_per_url = max( 0, intval( sanitize_text_field( wp_unslash( $_POST['wpff_sp_proxies_per_url'] ) ) ) );
+
+				if ( $wpff_sp_proxies_per_url > 0 ) {
+					update_option( 'wpff_sp_proxies_per_url', $wpff_sp_proxies_per_url );
+				} else {
+					delete_option( 'wpff_sp_proxies_per_url' );
+				}
+			}
+
+			// Random Proxy Selection defaults to on, so "off" must be stored as
+			// '0' — deleting the option would make it fall back to on again.
+			update_option( 'wpff_sp_random_proxies', isset( $_POST['wpff_sp_random_proxies'] ) ? '1' : '0' );
+
 			WPFF_SP_Helpers::log( __( 'Settings updated.', 'super-preloader-for-cloudflare' ) );
 
 			WPFF_SP_Cron::update_schedule();
@@ -201,6 +220,10 @@ class WPFF_SP_Post_Handlers {
 			set_transient( 'wpff_sp_stop_flag', true, 5 * MINUTE_IN_SECONDS );
 			// Clear the cursor so the overlapping run protection is reset
 			delete_transient( 'wpff_sp_preload_cursor' );
+			// Clear the queue too, so the next Start builds a fresh one with the
+			// current settings (proxies per URL, mode, sitemap) instead of
+			// replaying the stopped run's queue from the top.
+			delete_transient( 'wpff_sp_preload_urls' );
 			echo '<div class="notice notice-warning"><p>' . esc_html( __( 'Stop signal sent. Preloader will stop after the current batch.', 'super-preloader-for-cloudflare' ) ) . '</p></div>';
 		}
 	}
